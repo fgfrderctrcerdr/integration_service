@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — VeriPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .input-focus:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+    <!-- Основной контейнер -->
+    <div class="w-full max-w-md fade-in">
+
+        <!-- Логотип и заголовок -->
+        <div class="text-center mb-8">
+            <div class="inline-block bg-white p-4 rounded-2xl shadow-lg mb-4">
+                <svg class="w-16 h-16 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Photo Matching</h1>
+            <p class="text-white text-opacity-90">Система сопоставления фотографий сотрудников</p>
+        </div>
+
+        <!-- Карточка с формой -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+            <!-- Регистрация отключена: учётные записи создаёт администратор -->
+            <div class="flex border-b border-gray-200">
+                <button id="login-tab" class="flex-1 py-4 font-semibold text-lg transition-all bg-indigo-50 text-indigo-600 border-b-2 border-indigo-600">
+                    Вход
+                </button>
+                <button id="register-tab" class="hidden">Регистрация</button>
+            </div>
+
+            <!-- Форма ВХОДА -->
+            <form id="login-form" class="p-8">
+                <div class="space-y-4">
+
+                    <!-- Логин -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Логин
+                        </label>
+                        <input
+                            type="text"
+                            id="login-username"
+                            placeholder="Введите логин"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                            required
+                        >
+                    </div>
+
+                    <!-- ✅ ОБНОВЛЕНО: Пароль с иконкой глаза -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Пароль
+                        </label>
+                        <div style="position: relative;">
+                            <input
+                                type="password"
+                                id="login-password"
+                                placeholder="Введите пароль"
+                                class="w-full px-4 py-3 pr-12 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                                required
+                            >
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('login-password')"
+                                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                                title="Показать/скрыть пароль"
+                            >
+                                <svg id="login-password-icon" class="w-5 h-5 text-gray-500 hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Сообщение об ошибке -->
+                    <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm"></div>
+
+                    <!-- Кнопка входа -->
+                    <button
+                        type="submit"
+                        class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl"
+                    >
+                        Войти
+                    </button>
+
+                </div>
+            </form>
+
+            <!-- Форма РЕГИСТРАЦИИ (отключена; оставлено для обратной совместимости) -->
+            <form id="register-form" class="p-8 hidden" style="display:none !important">
+                <div class="space-y-4">
+
+                    <!-- Имя -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Имя
+                        </label>
+                        <input
+                            type="text"
+                            id="register-firstname"
+                            placeholder="Введите имя"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                            required
+                        >
+                    </div>
+
+                    <!-- Фамилия -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Фамилия
+                        </label>
+                        <input
+                            type="text"
+                            id="register-lastname"
+                            placeholder="Введите фамилию"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                            required
+                        >
+                    </div>
+
+                    <!-- Логин -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Логин
+                        </label>
+                        <input
+                            type="text"
+                            id="register-username"
+                            placeholder="Создайте логин"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                            required
+                        >
+                    </div>
+
+                    <!-- ✅ ОБНОВЛЕНО: Пароль с иконкой глаза -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Пароль
+                        </label>
+                        <div style="position: relative;">
+                            <input
+                                type="password"
+                                id="register-password"
+                                placeholder="Создайте пароль (мин. 6 символов)"
+                                class="w-full px-4 py-3 pr-12 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                                required
+                            >
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('register-password')"
+                                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                                title="Показать/скрыть пароль"
+                            >
+                                <svg id="register-password-icon" class="w-5 h-5 text-gray-500 hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ✅ ОБНОВЛЕНО: Подтверждение пароля с иконкой глаза -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Подтвердите пароль
+                        </label>
+                        <div style="position: relative;">
+                            <input
+                                type="password"
+                                id="register-password-confirm"
+                                placeholder="Повторите пароль"
+                                class="w-full px-4 py-3 pr-12 border-2 border-gray-300 rounded-lg input-focus focus:outline-none transition-all"
+                                required
+                            >
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('register-password-confirm')"
+                                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                                title="Показать/скрыть пароль"
+                            >
+                                <svg id="register-password-confirm-icon" class="w-5 h-5 text-gray-500 hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="password-match-hint" class="text-sm mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Сообщение об ошибке -->
+                    <div id="register-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm"></div>
+
+                    <!-- Кнопка регистрации -->
+                    <button
+                        type="submit"
+                        class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl"
+                    >
+                        Зарегистрироваться
+                    </button>
+
+                </div>
+            </form>
+
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-white text-opacity-75 mt-6 text-sm">
+            © 2026 Photo Matching System
+        </p>
+
+    </div>
+
+    <!-- Модалка форсированной смены пароля при первом входе -->
+    <div id="force-change-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Смена временного пароля</h2>
+                <p class="text-gray-600 mt-2">Чтобы продолжить, задайте новый пароль</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Текущий (временный) пароль</label>
+                    <input type="password" id="fc-current" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Новый пароль</label>
+                    <input type="password" id="fc-new" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Подтвердите новый пароль</label>
+                    <input type="password" id="fc-confirm" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg input-focus focus:outline-none" required>
+                </div>
+                <div id="fc-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm"></div>
+                <button id="fc-submit" type="button" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all">
+                    Сменить пароль и войти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ ДОБАВЛЕНО: Функция переключения видимости пароля -->
+    <script>
+    function togglePasswordVisibility(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(inputId + '-icon');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            // Открытый глаз
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+        } else {
+            input.type = 'password';
+            // Закрытый глаз
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+        }
+    }
+    </script>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/login.js"></script>
+</body>
+</html>

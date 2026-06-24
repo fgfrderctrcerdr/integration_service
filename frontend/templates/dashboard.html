@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сопоставление фото — VeriPulse</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- ✅ CSS для профильного меню -->
+<link rel="stylesheet" href="/static/css/profile-menu.css">
+<style>
+  #sidebar {
+    transition: transform 0.3s ease-in-out;
+  }
+
+  #sidebar.menu-open {
+    transform: translateX(0) !important;
+  }
+
+  @keyframes progress {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+
+  .progress-bar {
+    animation: progress 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .spinner {
+    animation: spin 1s linear infinite;
+  }
+
+  #fullscreen-wave-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease-in-out;
+  }
+
+  #fullscreen-wave-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .wave-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .wave {
+    position: absolute;
+    bottom: -100px;
+    left: 0;
+    width: 200%;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 43%;
+  }
+
+  .wave:nth-child(1) {
+    animation: wave-animation 8s infinite linear;
+    opacity: 0.3;
+  }
+
+  .wave:nth-child(2) {
+    animation: wave-animation 10s infinite linear;
+    animation-delay: -2s;
+    opacity: 0.2;
+  }
+
+  .wave:nth-child(3) {
+    animation: wave-animation 12s infinite linear;
+    animation-delay: -4s;
+    opacity: 0.4;
+  }
+
+  @keyframes wave-animation {
+    0% {
+      transform: translate(-50%, -75%) rotate(0deg);
+    }
+    100% {
+      transform: translate(-50%, -75%) rotate(360deg);
+    }
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: float-up 10s infinite ease-in-out;
+  }
+
+  @keyframes float-up {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    90% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translateY(-100vh) translateX(100px);
+      opacity: 0;
+    }
+  }
+
+  .pulse-circle {
+    width: 150px;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: pulse-animation 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-animation {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    50% {
+      transform: scale(1.3);
+      opacity: 0.8;
+    }
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px rgba(255,255,255,0.5);
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% {
+      text-shadow: 0 0 20px rgba(255,255,255,0.5);
+    }
+    50% {
+      text-shadow: 0 0 30px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.6);
+    }
+  }
+
+  @keyframes success-scale {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .success-icon {
+    animation: success-scale 0.6s ease-out;
+  }
+
+  @keyframes modal-fade-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .modal-show {
+    animation: modal-fade-in 0.3s ease-out forwards;
+  }
+
+  /* ✅ СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА ИНСТРУКЦИИ */
+  #help-modal-content {
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E0 #F7FAFC;
+  }
+
+  #help-modal-content::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  #help-modal-content::-webkit-scrollbar-track {
+    background: #F7FAFC;
+  }
+
+  #help-modal-content::-webkit-scrollbar-thumb {
+    background: #CBD5E0;
+    border-radius: 4px;
+  }
+
+  #help-modal-content::-webkit-scrollbar-thumb:hover {
+    background: #A0AEC0;
+  }
+
+  .help-content h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .help-content h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .help-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .help-content p {
+    color: #4a5568;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .help-content ul, .help-content ol {
+    padding-left: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .help-content li {
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+  }
+
+  .help-content strong {
+    color: #2d3748;
+    font-weight: 600;
+  }
+
+  .help-content code {
+    background-color: #f7fafc;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    color: #e53e3e;
+    font-family: 'Courier New', monospace;
+  }
+
+  .help-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  .help-content th {
+    background-color: #f7fafc;
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: #2d3748;
+    border: 1px solid #e2e8f0;
+  }
+
+  .help-content td {
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    color: #4a5568;
+  }
+
+  .help-content tr:hover {
+    background-color: #f7fafc;
+  }
+
+  .help-content pre {
+    background-color: #2d3748;
+    color: #e2e8f0;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+
+  .help-content blockquote {
+    border-left: 4px solid #4299e1;
+    background-color: #ebf8ff;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0.5rem;
+  }
+</style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+
+<!-- ✅ ПРОВЕРКА АВТОРИЗАЦИИ -->
+<script>
+    const currentUser = localStorage.getItem("currentUser");
+    if (!currentUser || currentUser === "null" || currentUser === "") {
+        console.log("❌ Не авторизован - редирект на /");
+        window.location.href = "/";
+    }
+</script>
+
+<!-- ✅ МОДАЛЬНОЕ ОКНО ИНСТРУКЦИИ -->
+<div id="help-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col">
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <div class="flex items-center space-x-3">
+        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h2 class="text-2xl font-bold text-gray-900">Инструкция: Сопоставление фотографий</h2>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="btn-download-help-pdf" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-all flex items-center space-x-2 shadow-lg hover:shadow-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Скачать PDF</span>
+        </button>
+        <button id="btn-close-help" class="p-2 hover:bg-gray-100 rounded-lg transition-all">
+          <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="help-modal-content" class="flex-1 overflow-y-auto p-8 help-content">
+      <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <span class="ml-3 text-gray-600">Загрузка инструкции...</span>
+      </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 bg-gray-50">
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-gray-600">💡 Нужна помощь? Свяжитесь с поддержкой</p>
+        <button id="btn-close-help-footer" class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-all shadow-lg hover:shadow-xl">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Полноэкранная анимация -->
+<div id="fullscreen-wave-overlay" class="hidden">
+  <div class="wave-container">
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div class="wave"></div>
+  </div>
+
+  <div id="particles-container" class="absolute inset-0"></div>
+
+  <div class="relative z-10 text-center">
+    <div class="pulse-circle mx-auto mb-8 flex items-center justify-center">
+      <div id="success-icon" class="hidden success-icon">
+        <svg class="w-20 h-20 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div id="loading-spinner" class="spinner">
+        <svg class="w-20 h-20" viewBox="0 0 50 50">
+          <circle class="opacity-25" cx="25" cy="25" r="20" stroke="white" stroke-width="4" fill="none"></circle>
+          <circle class="opacity-75" cx="25" cy="25" r="20" stroke="white" stroke-width="4" fill="none"
+                  stroke-dasharray="80" stroke-dashoffset="20" stroke-linecap="round"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <h2 id="fullscreen-title" class="text-4xl font-bold text-white mb-4 glow-text">
+      Обработка данных...
+    </h2>
+    <p id="fullscreen-subtitle" class="text-xl text-white text-opacity-90">
+      Подготовка данных...
+    </p>
+  </div>
+</div>
+
+<!-- Модальные окна -->
+<div id="error-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 transform transition-all scale-95 opacity-0" id="error-modal-content">
+    <div class="bg-gradient-to-r from-red-500 to-red-600 p-6 rounded-t-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <h3 class="text-2xl font-bold text-white">Ошибка</h3>
+        </div>
+        <button id="error-modal-close" class="text-white hover:text-gray-200 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="p-6">
+      <div id="error-modal-message" class="text-gray-700 text-lg mb-4"></div>
+      <div id="error-modal-details" class="hidden">
+        <div class="bg-gray-50 rounded-lg p-4 mb-4">
+          <h4 class="font-semibold text-gray-800 mb-2">Детали ошибки:</h4>
+          <pre id="error-modal-details-content" class="text-sm text-gray-600 whitespace-pre-wrap overflow-x-auto max-h-60"></pre>
+        </div>
+      </div>
+      <div class="flex justify-end space-x-3">
+        <button id="error-modal-ok" class="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-red-600 hover:to-red-700 transition-all shadow-lg hover:shadow-xl">
+          Понятно
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 transform transition-all scale-95 opacity-0" id="success-modal-content">
+    <div class="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-t-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <h3 class="text-2xl font-bold text-white">Успешно!</h3>
+        </div>
+        <button id="success-modal-close" class="text-white hover:text-gray-200 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="p-6">
+      <div id="success-modal-message" class="text-gray-700 text-lg mb-4 whitespace-pre-line"></div>
+      <div class="flex justify-end space-x-3">
+        <button id="success-modal-ok" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl">
+          Отлично!
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all scale-95 opacity-0" id="confirm-modal-content">
+    <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-t-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <h3 class="text-2xl font-bold text-white">Внимание</h3>
+        </div>
+        <button id="confirm-modal-close" class="text-white hover:text-gray-200 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="p-6">
+      <div id="confirm-modal-message" class="text-gray-700 text-lg mb-6"></div>
+      <div class="flex justify-end space-x-3">
+        <button id="confirm-modal-cancel" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg font-semibold transition-all">
+          Отмена
+        </button>
+        <button id="confirm-modal-ok" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl">
+          Продолжить
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="menu-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+
+<!-- Боковое меню -->
+<div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 shadow-2xl z-40 transform -translate-x-full transition-transform duration-300">
+  <button id="menu-toggle" class="absolute -right-12 top-4 bg-indigo-600 text-white p-3 rounded-r-lg shadow-lg hover:bg-indigo-700 transition-all">
+    <svg id="menu-icon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  <div class="p-6">
+    <h2 class="text-2xl font-bold text-white mb-8 mt-16">Меню</h2>
+    <ul class="space-y-2">
+      <li>
+        <a href="/dashboard" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-20 rounded-lg transition-all text-base font-medium">
+          📸 Сопоставление сотрудников
+        </a>
+      </li>
+      <li>
+        <a href="/history" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+          📁 Мои сопоставления
+        </a>
+      </li>
+      <li id="nav-admin-item" class="hidden pt-4 border-t border-white border-opacity-20 mt-4">
+        <a href="/admin" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+          👥 Управление пользователями
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- Основной контент -->
+<div id="main-content" class="transition-all duration-300 p-8 ml-16">
+
+  <!-- ✅ HEADER С ПРОФИЛЬНЫМ МЕНЮ -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <h1 class="text-3xl font-bold text-gray-800">Сопоставление фотографии</h1>
+        <!-- ✅ КНОПКА ИНСТРУКЦИИ -->
+        <button id="btn-open-help" class="flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all shadow-lg hover:shadow-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Инструкция</span>
+        </button>
+      </div>
+
+      <!-- ✅ ПРОФИЛЬНОЕ МЕНЮ -->
+      <div style="position: relative;">
+        <div class="profile-container">
+          <!-- Кликабельная область (аватар + имя + стрелка) -->
+          <div id="profile-trigger" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 12px; border-radius: 12px; transition: all 0.2s; border: 2px solid transparent;">
+
+            <!-- Аватар -->
+            <img
+                id="user-avatar"
+                src="/static/images/default-avatar.svg"
+                alt="Avatar"
+                style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #e5e7eb; object-fit: cover; transition: all 0.2s ease;"
+            >
+
+            <!-- Имя + логин -->
+            <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                <span id="profile-display-name" style="font-weight: 600; color: #1f2937; font-size: 14px;">Загрузка...</span>
+                <span id="profile-display-username" style="font-size: 12px; color: #6b7280;">@username</span>
+            </div>
+
+            <!-- Стрелка вниз -->
+            <svg id="profile-chevron" style="width: 16px; height: 16px; color: #6b7280; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+
+          <!-- Выпадающее меню -->
+          <div id="profile-dropdown" class="profile-dropdown">
+            <div class="profile-dropdown-header">
+                <h3 id="profile-user-name">Загрузка...</h3>
+                <p id="profile-username">@username</p>
+            </div>
+
+            <ul class="profile-dropdown-menu">
+                <li id="menu-edit-profile" class="profile-dropdown-item">
+                    <span>👤</span>
+                    <span>Изменить профиль</span>
+                </li>
+                <li id="menu-change-password" class="profile-dropdown-item">
+                    <span>🔑</span>
+                    <span>Изменить логин/пароль</span>
+                </li>
+                <li id="menu-change-photo" class="profile-dropdown-item">
+                    <span>📷</span>
+                    <span>Изменить фото</span>
+                </li>
+                <li id="menu-logout" class="profile-dropdown-item danger">
+                    <span>🚪</span>
+                    <span>Выйти</span>
+                </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="method-selection" class="mb-6">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <label class="text-lg font-semibold text-gray-800 mb-3 block">Выберите метод сопоставления:</label>
+      <select id="matching-method" class="w-full border-2 border-gray-200 rounded-lg p-3 focus:border-indigo-500 focus:outline-none transition-colors">
+        <option value="current">Метод через Фото</option>
+        <option value="google">Метод через Google Drive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- МЕТОД ЧЕРЕЗ ФОТО -->
+  <div id="matching-current" class="mb-6">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Загрузка для сопоставления</h2>
+
+      <!-- ✅ ИСПРАВЛЕНО: Поле названия компании с ловушками -->
+      <div class="mb-6">
+        <label class="text-lg font-semibold text-gray-800 mb-2 block">
+          🏢 Название компании:
+        </label>
+
+        <!-- ✅ СКРЫТЫЕ ПОЛЯ-ЛОВУШКИ для автозаполнения браузера -->
+        <input
+          type="text"
+          autocomplete="username"
+          style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+        <input
+          type="password"
+          autocomplete="current-password"
+          style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+
+        <!-- ✅ НАСТОЯЩЕЕ ПОЛЕ -->
+        <input
+          type="text"
+          id="company-name-photo"
+          name="company_name_photo_field"
+          placeholder="Введите название компании (например: ООО 'Datalab')"
+          autocomplete="off"
+          data-form-type="other"
+          readonly
+          onfocus="this.removeAttribute('readonly');"
+          class="w-full border-2 border-gray-300 rounded-lg p-3 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all text-base"
+        >
+        <p class="text-sm text-gray-500 mt-1">
+          💡 Это название будет использоваться в истории для идентификации сопоставления
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div id="photo-drop-zone" class="border-3 border-dashed border-indigo-300 rounded-xl p-8 cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 transition-all text-center">
+          <svg class="w-12 h-12 mx-auto text-indigo-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span class="text-gray-600">Перетащите фото или ZIP-архив</span>
+          <div class="text-xs text-gray-500 mt-1">JPG / PNG / WEBP / GIF / BMP, либо .zip с любой структурой папок</div>
+          <div class="text-xs text-amber-600 mt-1">Много фото (больше 200)? Запакуйте их в ZIP — так быстрее и без ошибок</div>
+          <div id="photo-names" class="mt-3 text-sm text-green-600 font-medium"></div>
+        </div>
+        <div id="excel-drop-zone" class="border-3 border-dashed border-green-300 rounded-xl p-8 cursor-pointer hover:border-green-500 hover:bg-green-50 transition-all text-center">
+          <svg class="w-12 h-12 mx-auto text-green-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="text-gray-600">Перетащите Excel</span>
+          <div id="excel-name" class="mt-3 text-sm text-green-600 font-medium hidden"></div>
+        </div>
+      </div>
+      <button id="run-matching-btn" disabled
+              class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-4 rounded-xl font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+        Сопоставить
+      </button>
+    </div>
+  </div>
+
+  <!-- ✅ ИСПРАВЛЕНО: GOOGLE DRIVE МЕТОД -->
+  <div id="matching-google" class="mb-6 hidden">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Google Drive метод</h2>
+
+      <!-- ✅ ИСПРАВЛЕНО: Поле названия компании с ловушками -->
+      <div class="mb-6">
+        <label class="text-lg font-semibold text-gray-800 mb-2 block">
+          🏢 Название компании:
+        </label>
+
+        <!-- ✅ СКРЫТЫЕ ПОЛЯ-ЛОВУШКИ для автозаполнения браузера -->
+        <input
+          type="text"
+          autocomplete="username"
+          style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+        <input
+          type="password"
+          autocomplete="current-password"
+          style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+
+        <!-- ✅ НАСТОЯЩЕЕ ПОЛЕ -->
+        <input
+          type="text"
+          id="company-name-google"
+          name="company_name_google_field"
+          placeholder="Введите название компании (например: ООО 'Datalab')"
+          autocomplete="off"
+          data-form-type="other"
+          readonly
+          onfocus="this.removeAttribute('readonly');"
+          class="w-full border-2 border-gray-300 rounded-lg p-3 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all text-base"
+        >
+        <p class="text-sm text-gray-500 mt-1">
+          💡 Это название будет использоваться в истории для идентификации сопоставления
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div id="google-links-drop" class="border-3 border-dashed border-blue-300 rounded-xl p-8 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all text-center">
+          <svg class="w-12 h-12 mx-auto text-blue-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span class="text-gray-600">Excel с ссылками</span>
+          <div id="google-links-name" class="mt-3 text-sm text-blue-600 font-medium hidden"></div>
+        </div>
+        <div id="google-excel-drop" class="border-3 border-dashed border-green-300 rounded-xl p-8 cursor-pointer hover:border-green-500 hover:bg-green-50 transition-all text-center">
+          <svg class="w-12 h-12 mx-auto text-green-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="text-gray-600">Excel сотрудников</span>
+          <div id="google-excel-name" class="mt-3 text-sm text-green-600 font-medium hidden"></div>
+        </div>
+      </div>
+      <button id="run-google-matching-btn" disabled
+              class="w-full bg-gradient-to-r from-blue-500 to-cyan-600 text-white py-4 rounded-xl font-semibold hover:from-blue-600 hover:to-cyan-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+        Сопоставить (Google Drive)
+      </button>
+    </div>
+  </div>
+
+  <div id="summary-section" class="mb-6 hidden">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Сводка результатов</h2>
+      <div id="download-buttons" class="flex space-x-3 hidden">
+        <button onclick="downloadResults()"
+                class="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl flex items-center space-x-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Скачать результаты</span>
+        </button>
+        <button onclick="downloadPhotos()"
+                class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl flex items-center space-x-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span>Скачать фото</span>
+        </button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
+      <div class="bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white">
+        <div id="total-photos-label" class="text-sm opacity-90 mb-1">Всего фото</div>
+        <div id="total-photos" class="text-4xl font-bold">0</div>
+      </div>
+      <div class="bg-gradient-to-br from-purple-500 to-purple-600 p-6 rounded-xl shadow-lg text-white">
+        <div class="text-sm opacity-90 mb-1">Сотрудников</div>
+        <div id="total-employees" class="text-4xl font-bold">0</div>
+      </div>
+      <div class="bg-gradient-to-br from-green-500 to-green-600 p-6 rounded-xl shadow-lg text-white">
+        <div class="text-sm opacity-90 mb-1">Сопоставлено</div>
+        <div id="matched-count" class="text-4xl font-bold">0</div>
+      </div>
+      <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 p-6 rounded-xl shadow-lg text-white">
+        <div class="text-sm opacity-90 mb-1">Не найдено</div>
+        <div id="not-found-count" class="text-4xl font-bold">0</div>
+      </div>
+      <div class="bg-gradient-to-br from-red-500 to-red-600 p-6 rounded-xl shadow-lg text-white">
+        <div class="text-sm opacity-90 mb-1">Ошибки</div>
+        <div id="error-count" class="text-4xl font-bold">0</div>
+      </div>
+    </div>
+    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 p-6 rounded-xl shadow-lg text-white">
+      <div class="text-sm opacity-90 mb-1">Средний % совпадения</div>
+      <div id="avg-match-percent" class="text-3xl font-bold">0%</div>
+    </div>
+  </div>
+
+  <!-- ТАБЛИЦА ДЛЯ МЕТОДА ЧЕРЕЗ ФОТО -->
+  <div id="results-photo" class="mb-6 hidden">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Результаты сопоставления (Через фото)</h2>
+        <div class="flex space-x-3">
+          <input id="search-photo" type="text" placeholder="🔍 Поиск по ФИО / ID" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none w-full sm:w-64">
+          <select id="status-filter-photo" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="all">Все</option>
+            <option value="matched">Сопоставлено</option>
+            <option value="no_photo">Нет фото</option>
+          </select>
+          <select id="page-size-photo" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="10">10</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full">
+          <thead class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+            <tr>
+              <th class="px-6 py-4 text-left font-semibold">ID сотрудника</th>
+              <th class="px-6 py-4 text-left font-semibold">ФИО Excel</th>
+              <th class="px-6 py-4 text-left font-semibold">Файл фото</th>
+              <th class="px-6 py-4 text-center font-semibold">% совпадения</th>
+              <th class="px-6 py-4 text-center font-semibold">Статус</th>
+              <th class="px-6 py-4 text-center font-semibold">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="results-body-photo" class="bg-white divide-y divide-gray-200">
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-6">
+        <div class="text-sm text-gray-600">
+          Показано: <span id="showing-range-photo" class="font-semibold">1-10</span> из <span id="total-results-photo" class="font-semibold">0</span>
+        </div>
+        <div class="flex space-x-2">
+          <button id="prev-page-photo" class="px-5 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors" disabled>
+            ← Назад
+          </button>
+          <span id="page-info-photo" class="px-5 py-2 bg-indigo-100 text-indigo-700 rounded-lg font-semibold">Стр 1</span>
+          <button id="next-page-photo" class="px-5 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors" disabled>
+            Вперёд →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ТАБЛИЦА ДЛЯ GOOGLE DRIVE МЕТОДА -->
+  <div id="results-google" class="mb-6 hidden">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Результаты сопоставления (Google Drive)</h2>
+        <div class="flex space-x-3">
+          <input id="search-google" type="text" placeholder="🔍 Поиск по ФИО / ID" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none w-full sm:w-64">
+          <select id="status-filter-google" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="all">Все</option>
+            <option value="matched">Сопоставлено</option>
+            <option value="no_link">Нет ссылки</option>
+          </select>
+          <select id="page-size-google" class="border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="10">10</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full">
+          <thead class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white">
+            <tr>
+              <th class="px-6 py-4 text-left font-semibold">ID сотрудника</th>
+              <th class="px-6 py-4 text-left font-semibold">ФИО Excel</th>
+              <th class="px-6 py-4 text-left font-semibold">ФИО (система)</th>
+              <th class="px-6 py-4 text-center font-semibold">Ссылка на фото</th>
+              <th class="px-6 py-4 text-center font-semibold">% совпадения</th>
+              <th class="px-6 py-4 text-center font-semibold">Статус</th>
+              <th class="px-6 py-4 text-center font-semibold">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="results-body-google" class="bg-white divide-y divide-gray-200">
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-6">
+        <div class="text-sm text-gray-600">
+          Показано: <span id="showing-range-google" class="font-semibold">1-10</span> из <span id="total-results-google" class="font-semibold">0</span>
+        </div>
+        <div class="flex space-x-2">
+          <button id="prev-page-google" class="px-5 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors" disabled>
+            ← Назад
+          </button>
+          <span id="page-info-google" class="px-5 py-2 bg-blue-100 text-blue-700 rounded-lg font-semibold">Стр 1</span>
+          <button id="next-page-google" class="px-5 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors" disabled>
+            Вперёд →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ✅ МОДАЛЬНЫЕ ОКНА ПРОФИЛЯ -->
+<div id="edit-profile-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить профиль</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('edit-profile-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label for="edit-first-name">Имя</label>
+                <input
+                    type="text"
+                    id="edit-first-name"
+                    placeholder="Введите имя"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="edit-last-name">Фамилия</label>
+                <input
+                    type="text"
+                    id="edit-last-name"
+                    placeholder="Введите фамилию"
+                >
+            </div>
+
+            <div id="edit-profile-error" class="profile-error-message" style="display: none;"></div>
+            <div id="edit-profile-success" class="profile-success-message" style="display: none;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('edit-profile-modal')">
+                Отменить
+            </button>
+            <button id="save-profile-btn" class="profile-btn profile-btn-save">
+                Сохранить
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ МОДАЛКА С ИКОНКАМИ ГЛАЗА ДЛЯ ПАРОЛЕЙ -->
+<div id="change-password-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить логин/пароль</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('change-password-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label for="current-username-display">Текущий логин</label>
+                <input
+                    type="text"
+                    id="current-username-display"
+                    disabled
+                    style="background-color: #f3f4f6; color: #6b7280;"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="new-username">Новый логин (оставьте пустым, если не хотите менять)</label>
+                <input
+                    type="text"
+                    id="new-username"
+                    placeholder="Введите новый логин"
+                >
+            </div>
+
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+            <!-- ✅ Текущий пароль с иконкой глаза -->
+            <div class="profile-form-group">
+                <label for="current-password">Текущий пароль *</label>
+                <div style="position: relative;">
+                    <input
+                        type="password"
+                        id="current-password"
+                        placeholder="Введите текущий пароль для подтверждения"
+                        autocomplete="current-password"
+                        style="padding-right: 45px;"
+                    >
+                    <button
+                        type="button"
+                        onclick="togglePasswordVisibility('current-password')"
+                        style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                        title="Показать/скрыть пароль"
+                    >
+                        <svg id="current-password-icon" style="width: 20px; height: 20px; color: #6b7280; transition: color 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                        </svg>
+                    </button>
+                </div>
+                <p style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                    Для безопасности нужно подтвердить текущий пароль
+                </p>
+            </div>
+
+            <!-- ✅ Новый пароль с иконкой глаза -->
+            <div class="profile-form-group">
+                <label for="new-password">Новый пароль (оставьте пустым, если не хотите менять)</label>
+                <div style="position: relative;">
+                    <input
+                        type="password"
+                        id="new-password"
+                        placeholder="Введите новый пароль (мин. 6 символов)"
+                        autocomplete="new-password"
+                        style="padding-right: 45px;"
+                    >
+                    <button
+                        type="button"
+                        onclick="togglePasswordVisibility('new-password')"
+                        style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                        title="Показать/скрыть пароль"
+                    >
+                        <svg id="new-password-icon" style="width: 20px; height: 20px; color: #6b7280; transition: color 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ✅ Подтверждение нового пароля с иконкой глаза -->
+            <div class="profile-form-group">
+                <label for="confirm-new-password">Подтвердите новый пароль</label>
+                <div style="position: relative;">
+                    <input
+                        type="password"
+                        id="confirm-new-password"
+                        placeholder="Повторите новый пароль"
+                        autocomplete="new-password"
+                        style="padding-right: 45px;"
+                    >
+                    <button
+                        type="button"
+                        onclick="togglePasswordVisibility('confirm-new-password')"
+                        style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px;"
+                        title="Показать/скрыть пароль"
+                    >
+                        <svg id="confirm-new-password-icon" style="width: 20px; height: 20px; color: #6b7280; transition: color 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="password-match-status" style="margin-top: 8px; font-size: 13px;"></div>
+            </div>
+
+            <div id="change-password-error" class="profile-error-message" style="display: none;"></div>
+            <div id="change-password-success" class="profile-success-message" style="display: none;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('change-password-modal')">
+                Отменить
+            </button>
+            <button id="save-password-btn" class="profile-btn profile-btn-save" disabled>
+                Сохранить изменения
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="change-photo-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить фото профиля</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('change-photo-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <img
+                    id="current-photo-preview"
+                    src="/static/images/default-avatar.svg"
+                    alt="Текущее фото"
+                    class="photo-preview"
+                >
+            </div>
+
+            <div id="photo-upload-area" class="photo-upload-area">
+                <div class="photo-upload-icon">📁</div>
+                <div class="photo-upload-text">
+                    <strong>Нажмите или перетащите файл сюда</strong><br>
+                    <span style="font-size: 12px; color: #9ca3af;">JPG, PNG (макс. 5MB)</span>
+                </div>
+                <input
+                    type="file"
+                    id="photo-file-input"
+                    accept="image/jpeg,image/jpg,image/png"
+                    style="display: none;"
+                >
+            </div>
+
+            <div id="new-photo-preview-container" style="display: none; text-align: center; margin-top: 20px;">
+                <p style="font-weight: 600; margin-bottom: 10px;">Новое фото:</p>
+                <img id="new-photo-preview" class="photo-preview" alt="Новое фото">
+            </div>
+
+            <div id="change-photo-error" class="profile-error-message" style="display: none; margin-top: 12px;"></div>
+            <div id="change-photo-success" class="profile-success-message" style="display: none; margin-top: 12px;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button id="delete-photo-btn" class="profile-btn profile-btn-danger" style="margin-right: auto;">
+                Удалить фото
+            </button>
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('change-photo-modal')">
+                Отменить
+            </button>
+            <button id="save-photo-btn" class="profile-btn profile-btn-save" style="display: none;">
+                Сохранить
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ ФУНКЦИЯ ПЕРЕКЛЮЧЕНИЯ ВИДИМОСТИ ПАРОЛЯ -->
+<script>
+function togglePasswordVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(inputId + '-icon');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.style.color = '#6366f1';
+        // Открытый глаз
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    } else {
+        input.type = 'password';
+        icon.style.color = '#6b7280';
+        // Закрытый глаз
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+    }
+}
+</script>
+
+<!-- ✅ АГРЕССИВНАЯ ЗАЩИТА ОТ АВТОЗАПОЛНЕНИЯ -->
+<script>
+// Защита от автозаполнения при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    // Очищаем поля компании при загрузке
+    setTimeout(function() {
+        const companyPhotoField = document.getElementById('company-name-photo');
+        const companyGoogleField = document.getElementById('company-name-google');
+
+        if (companyPhotoField) {
+            companyPhotoField.value = '';
+        }
+        if (companyGoogleField) {
+            companyGoogleField.value = '';
+        }
+
+        console.log('🔒 Поля компании очищены');
+    }, 100);
+
+    // Дополнительная очистка через 500мс
+    setTimeout(function() {
+        const companyPhotoField = document.getElementById('company-name-photo');
+        const companyGoogleField = document.getElementById('company-name-google');
+
+        if (companyPhotoField && companyPhotoField.value !== '') {
+            companyPhotoField.value = '';
+            console.log('🔒 Повторная очистка company-name-photo');
+        }
+        if (companyGoogleField && companyGoogleField.value !== '') {
+            companyGoogleField.value = '';
+            console.log('🔒 Повторная очистка company-name-google');
+        }
+    }, 500);
+});
+</script>
+
+<!-- ✅ ПОДКЛЮЧЕНИЕ СКРИПТОВ -->
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/texts.js"></script>
+<script src="/static/js/profile-menu.js"></script>
+<script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>

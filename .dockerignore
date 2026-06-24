@@ -1,0 +1,11 @@
+.git
+.github
+**/__pycache__
+*.pyc
+*.db
+local.db
+.env
+.venv
+venv
+tests
+.DS_Store

@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+backend/logs/
+logs/
+
+# Storage
+storage/
+
+# Local SQLite database (dev fallback)
+*.db
+*.db-journal
+*.sqlite*
+
+# ==================== Secrets ====================
+drive.json
+uzum.json
+.env
+.env.*
+!.env.example
+
+# Все JSON файлы по умолчанию игнорируются
+*.json
+
+# Исключения (можно коммитить)
+!package.json
+!requirements.json
+!railway.json
+
+# ==================== Environment ====================
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build
+dist/
+build/
+*.egg-info/

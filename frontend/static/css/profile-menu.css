@@ -1,0 +1,391 @@
+/* frontend/static/css/profile-menu.css */
+/* ✅ ФИНАЛЬНАЯ ВЕРСИЯ: Аватар + Имя + Логин + Стрелка */
+
+/* ==================== ПРОФИЛЬНЫЙ ТРИГГЕР ==================== */
+
+.profile-container {
+    position: relative;
+}
+
+#profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+#profile-trigger:hover {
+    background-color: #f3f4f6;
+    border-color: #e5e7eb;
+}
+
+#profile-trigger.active {
+    background-color: #eef2ff;
+    border-color: #6366f1;
+}
+
+#profile-trigger:hover #user-avatar {
+    border-color: #6366f1;
+    transform: scale(1.05);
+}
+
+#profile-trigger:hover #profile-chevron {
+    color: #6366f1;
+}
+
+#profile-trigger.active #profile-chevron {
+    transform: rotate(180deg);
+    color: #6366f1;
+}
+
+/* ==================== ВЫПАДАЮЩЕЕ МЕНЮ ==================== */
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    min-width: 250px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.profile-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Заголовок меню */
+.profile-dropdown-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.profile-dropdown-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.profile-dropdown-header p {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Пункты меню */
+.profile-dropdown-menu {
+    list-style: none;
+    padding: 8px 0;
+    margin: 0;
+}
+
+.profile-dropdown-item {
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #374151;
+    font-size: 15px;
+}
+
+.profile-dropdown-item:hover {
+    background: #f3f4f6;
+}
+
+.profile-dropdown-item.danger {
+    color: #dc2626;
+}
+
+.profile-dropdown-item.danger:hover {
+    background: #fee2e2;
+}
+
+/* ==================== МОДАЛЬНЫЕ ОКНА ==================== */
+
+.profile-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-modal.show {
+    display: flex;
+}
+
+.profile-modal-content {
+    background: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-modal-header {
+    padding: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.profile-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.profile-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.profile-modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.profile-modal-body {
+    padding: 24px;
+}
+
+.profile-form-group {
+    margin-bottom: 20px;
+}
+
+.profile-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.profile-form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border 0.2s;
+    box-sizing: border-box;
+}
+
+.profile-form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.profile-form-group input:disabled {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.profile-form-group input.error {
+    border-color: #dc2626;
+}
+
+.profile-error-message {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.profile-success-message {
+    color: #059669;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Кнопки модалки */
+.profile-modal-footer {
+    padding: 0 24px 24px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.profile-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.profile-btn-cancel {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.profile-btn-cancel:hover {
+    background: #e5e7eb;
+}
+
+.profile-btn-save {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.profile-btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.profile-btn-save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.profile-btn-danger {
+    background: #dc2626;
+    color: white;
+}
+
+.profile-btn-danger:hover {
+    background: #b91c1c;
+}
+
+/* ==================== ЗАГРУЗКА ФОТО ==================== */
+
+.photo-upload-area {
+    border: 2px dashed #e5e7eb;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.photo-upload-area:hover {
+    border-color: #667eea;
+    background: #f9fafb;
+}
+
+.photo-upload-area.dragging {
+    border-color: #667eea;
+    background: #eef2ff;
+}
+
+.photo-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 20px;
+    border: 4px solid #e5e7eb;
+}
+
+.photo-upload-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.photo-upload-text {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* ==================== КАСТОМНОЕ ПОДТВЕРЖДЕНИЕ ==================== */
+
+.custom-confirm-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-confirm-modal.show {
+    display: flex;
+}
+
+.custom-confirm-content {
+    background: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+.custom-confirm-header {
+    padding: 24px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    text-align: center;
+}
+
+.custom-confirm-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.custom-confirm-body {
+    padding: 24px;
+    text-align: center;
+    color: #374151;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.custom-confirm-footer {
+    padding: 0 24px 24px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}

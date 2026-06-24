@@ -1,0 +1,221 @@
+<!-- frontend/templates/profile_menu_component.html -->
+<!-- ✅ ОБНОВЛЕНО: Иконка настроек + изменение логина -->
+
+<div class="profile-container">
+    <img
+        id="user-avatar"
+        src="/static/images/default-avatar.svg"
+        alt="Avatar"
+        class="user-avatar"
+    >
+
+    <!-- ✅ НОВОЕ: Иконка настроек -->
+    <div class="profile-settings-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+    </div>
+
+    <div id="profile-dropdown" class="profile-dropdown">
+        <div class="profile-dropdown-header">
+            <h3 id="profile-user-name">Загрузка...</h3>
+            <p id="profile-username">@username</p>
+        </div>
+
+        <ul class="profile-dropdown-menu">
+            <li id="menu-edit-profile" class="profile-dropdown-item">
+                <span>👤</span>
+                <span>Изменить профиль</span>
+            </li>
+            <li id="menu-change-password" class="profile-dropdown-item">
+                <span>🔑</span>
+                <span>Изменить логин/пароль</span>
+            </li>
+            <li id="menu-change-photo" class="profile-dropdown-item">
+                <span>📷</span>
+                <span>Изменить фото</span>
+            </li>
+            <li id="menu-logout" class="profile-dropdown-item danger">
+                <span>🚪</span>
+                <span>Выйти</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- МОДАЛЬНОЕ ОКНО: Изменить профиль -->
+<!-- ========================================== -->
+<div id="edit-profile-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить профиль</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('edit-profile-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label for="edit-first-name">Имя</label>
+                <input
+                    type="text"
+                    id="edit-first-name"
+                    placeholder="Введите имя"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="edit-last-name">Фамилия</label>
+                <input
+                    type="text"
+                    id="edit-last-name"
+                    placeholder="Введите фамилию"
+                >
+            </div>
+
+            <div id="edit-profile-error" class="profile-error-message" style="display: none;"></div>
+            <div id="edit-profile-success" class="profile-success-message" style="display: none;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('edit-profile-modal')">
+                Отменить
+            </button>
+            <button id="save-profile-btn" class="profile-btn profile-btn-save">
+                Сохранить
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- МОДАЛЬНОЕ ОКНО: Изменить логин/пароль -->
+<!-- ========================================== -->
+<div id="change-password-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить логин/пароль</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('change-password-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <!-- ✅ Текущий логин (disabled) -->
+            <div class="profile-form-group">
+                <label for="current-username-display">Текущий логин</label>
+                <input
+                    type="text"
+                    id="current-username-display"
+                    disabled
+                    style="background-color: #f3f4f6;"
+                >
+            </div>
+
+            <!-- ✅ Новый логин -->
+            <div class="profile-form-group">
+                <label for="new-username">Новый логин (оставьте пустым, если не хотите менять)</label>
+                <input
+                    type="text"
+                    id="new-username"
+                    placeholder="Введите новый логин"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="current-password">Текущий пароль *</label>
+                <input
+                    type="password"
+                    id="current-password"
+                    placeholder="Введите текущий пароль для подтверждения"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="new-password">Новый пароль (оставьте пустым, если не хотите менять)</label>
+                <input
+                    type="password"
+                    id="new-password"
+                    placeholder="Введите новый пароль (мин. 6 символов)"
+                >
+            </div>
+
+            <div class="profile-form-group">
+                <label for="confirm-new-password">Подтвердите новый пароль</label>
+                <input
+                    type="password"
+                    id="confirm-new-password"
+                    placeholder="Повторите новый пароль"
+                >
+                <div id="password-match-status" style="margin-top: 8px; font-size: 13px;"></div>
+            </div>
+
+            <div id="change-password-error" class="profile-error-message" style="display: none;"></div>
+            <div id="change-password-success" class="profile-success-message" style="display: none;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('change-password-modal')">
+                Отменить
+            </button>
+            <button id="save-password-btn" class="profile-btn profile-btn-save" disabled>
+                Сохранить
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- МОДАЛЬНОЕ ОКНО: Изменить фото -->
+<!-- ========================================== -->
+<div id="change-photo-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h2>Изменить фото профиля</h2>
+            <button class="profile-modal-close" onclick="window.profileMenu.closeModal('change-photo-modal')">&times;</button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <img
+                    id="current-photo-preview"
+                    src="/static/images/default-avatar.svg"
+                    alt="Текущее фото"
+                    class="photo-preview"
+                >
+            </div>
+
+            <div id="photo-upload-area" class="photo-upload-area">
+                <div class="photo-upload-icon">📁</div>
+                <div class="photo-upload-text">
+                    <strong>Нажмите или перетащите файл сюда</strong><br>
+                    <span style="font-size: 12px; color: #9ca3af;">JPG, PNG (макс. 5MB)</span>
+                </div>
+                <input
+                    type="file"
+                    id="photo-file-input"
+                    accept="image/jpeg,image/jpg,image/png"
+                    style="display: none;"
+                >
+            </div>
+
+            <div id="new-photo-preview-container" style="display: none; text-align: center; margin-top: 20px;">
+                <p style="font-weight: 600; margin-bottom: 10px;">Новое фото:</p>
+                <img id="new-photo-preview" class="photo-preview" alt="Новое фото">
+            </div>
+
+            <div id="change-photo-error" class="profile-error-message" style="display: none; margin-top: 12px;"></div>
+            <div id="change-photo-success" class="profile-success-message" style="display: none; margin-top: 12px;"></div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button id="delete-photo-btn" class="profile-btn profile-btn-danger" style="margin-right: auto;">
+                Удалить фото
+            </button>
+            <button class="profile-btn profile-btn-cancel" onclick="window.profileMenu.closeModal('change-photo-modal')">
+                Отменить
+            </button>
+            <button id="save-photo-btn" class="profile-btn profile-btn-save" style="display: none;">
+                Сохранить
+            </button>
+        </div>
+    </div>
+</div>

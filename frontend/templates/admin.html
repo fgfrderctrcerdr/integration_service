@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями — VeriPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/profile-menu.css">
+    <style>
+        body { background-color: #f3f4f6; }
+        #sidebar { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+<div id="menu-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+
+<!-- Боковое меню -->
+<div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 shadow-2xl z-40 transform -translate-x-full transition-transform duration-300">
+    <button id="menu-toggle" class="absolute -right-12 top-4 bg-indigo-600 text-white p-3 rounded-r-lg shadow-lg hover:bg-indigo-700 transition-all">
+        <svg id="menu-icon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+    </button>
+    <div class="p-6">
+        <h2 class="text-2xl font-bold text-white mb-8 mt-16">Меню</h2>
+        <ul class="space-y-2">
+            <li>
+                <a href="/dashboard" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+                    📸 Сопоставление сотрудников
+                </a>
+            </li>
+            <li>
+                <a href="/history" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+                    📁 Мои сопоставления
+                </a>
+            </li>
+            <li id="nav-admin-item" class="pt-4 border-t border-white border-opacity-20 mt-4">
+                <a href="/admin" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-20 rounded-lg text-base font-medium">
+                    👥 Управление пользователями
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Основной контент -->
+<div id="main-content" class="transition-all duration-300 p-8 ml-16">
+
+    <!-- Header с профилем -->
+    <div class="mb-8">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-3xl font-bold text-gray-800">Управление пользователями</h1>
+            </div>
+
+            <!-- Профильное меню -->
+            <div id="profile-menu-container" class="relative">
+                <div id="profile-trigger" class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-all">
+                    <img id="user-avatar" src="/static/images/default-avatar.svg" alt="Аватар" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-200">
+                    <div class="hidden md:block text-right">
+                        <div id="profile-display-name" class="text-sm font-semibold text-gray-800">—</div>
+                        <div id="profile-display-username" class="text-xs text-gray-500">@—</div>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+
+                <div id="profile-dropdown" class="profile-dropdown absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 text-white">
+                        <div class="flex items-center space-x-3">
+                            <div>
+                                <div id="profile-user-name" class="font-bold text-lg">—</div>
+                                <div id="profile-username" class="text-sm opacity-90">@—</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="py-2">
+                        <button id="menu-edit-profile" class="profile-menu-item w-full px-6 py-3 text-left hover:bg-gray-50 flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span>Редактировать профиль</span>
+                        </button>
+                        <button id="menu-change-password" class="profile-menu-item w-full px-6 py-3 text-left hover:bg-gray-50 flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            <span>Изменить пароль</span>
+                        </button>
+                        <button id="menu-change-photo" class="profile-menu-item w-full px-6 py-3 text-left hover:bg-gray-50 flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9zM15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>Изменить фото</span>
+                        </button>
+                        <div class="border-t border-gray-200 mt-2 pt-2">
+                            <button id="menu-logout" class="profile-menu-item w-full px-6 py-3 text-left hover:bg-red-50 flex items-center space-x-3 text-red-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span>Выйти</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Создание пользователя -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="bg-indigo-100 p-2 rounded-lg">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800">Создать пользователя</h2>
+        </div>
+
+        <form id="create-user-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Логин <span class="text-red-500">*</span></label>
+                <input type="text" id="cu-username" placeholder="например, ivan_petrov" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none transition-all" required>
+                <p class="text-xs text-gray-500 mt-1">3–32 символа, латиница/цифры/_/-</p>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                <input type="email" id="cu-email" placeholder="user@company.com" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Имя</label>
+                <input type="text" id="cu-first-name" placeholder="Иван" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Фамилия</label>
+                <input type="text" id="cu-last-name" placeholder="Петров" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none transition-all">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Временный пароль <span class="text-red-500">*</span></label>
+                <div class="flex space-x-2">
+                    <input type="text" id="cu-temp-password" placeholder="мин. 8 символов" minlength="8" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none transition-all" required>
+                    <button type="button" id="btn-gen-password" class="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-all">
+                        🎲 Сгенерировать
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">💡 Пользователь будет обязан сменить пароль при первом входе</p>
+            </div>
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="cu-is-admin" class="w-4 h-4 mr-2 rounded">
+                    <span class="text-sm font-medium text-gray-700">Сделать администратором</span>
+                </label>
+            </div>
+            <div id="cu-error" class="hidden md:col-span-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm"></div>
+            <div id="cu-success" class="hidden md:col-span-2 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm"></div>
+            <div class="md:col-span-2">
+                <button type="submit" class="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl">
+                    ➕ Создать пользователя
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Список пользователей -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-100 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">Все пользователи</h2>
+            </div>
+            <button id="btn-refresh-users" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-all">
+                🔄 Обновить
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 text-gray-600 text-sm">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">Логин</th>
+                        <th class="px-4 py-3 text-left font-semibold">ФИО</th>
+                        <th class="px-4 py-3 text-left font-semibold">Email</th>
+                        <th class="px-4 py-3 text-center font-semibold">Роль</th>
+                        <th class="px-4 py-3 text-center font-semibold">Пароль сменён</th>
+                        <th class="px-4 py-3 text-center font-semibold">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Журнал событий (audit log) -->
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-purple-100 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">Журнал событий</h2>
+            </div>
+            <div class="flex items-center space-x-2 flex-wrap">
+                <input id="audit-filter-actor" type="text" placeholder="Кто (логин)" class="px-3 py-2 border border-gray-200 rounded-lg text-sm w-36">
+                <input id="audit-filter-target" type="text" placeholder="Над кем" class="px-3 py-2 border border-gray-200 rounded-lg text-sm w-36">
+                <select id="audit-filter-action" class="px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">Любое действие</option>
+                </select>
+                <select id="audit-filter-success" class="px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">Любой статус</option>
+                    <option value="true">Успех</option>
+                    <option value="false">Ошибка</option>
+                </select>
+                <button id="btn-audit-apply" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">Применить</button>
+                <button id="btn-audit-export" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium">📥 Excel</button>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">Когда</th>
+                        <th class="px-4 py-3 text-left font-semibold">Действие</th>
+                        <th class="px-4 py-3 text-center font-semibold">Статус</th>
+                        <th class="px-4 py-3 text-left font-semibold">Кто</th>
+                        <th class="px-4 py-3 text-left font-semibold">Над кем</th>
+                        <th class="px-4 py-3 text-left font-semibold">Сессия</th>
+                        <th class="px-4 py-3 text-left font-semibold">IP</th>
+                        <th class="px-4 py-3 text-left font-semibold">Детали</th>
+                    </tr>
+                </thead>
+                <tbody id="audit-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-between items-center mt-4 text-sm">
+            <div class="text-gray-600">
+                Показано: <span id="audit-showing">0</span> из <span id="audit-total">0</span>
+            </div>
+            <div class="space-x-2">
+                <button id="audit-prev" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded disabled:opacity-50">←</button>
+                <span id="audit-page-info" class="text-gray-600">1</span>
+                <button id="audit-next" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded disabled:opacity-50">→</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Профильные модалки (минимальный набор для шапки) -->
+<div id="edit-profile-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h3>Редактировать профиль</h3>
+            <button class="profile-modal-close" data-modal="edit-profile-modal">&times;</button>
+        </div>
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label class="profile-form-label">Имя</label>
+                <input type="text" id="edit-first-name" class="profile-form-input">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label">Фамилия</label>
+                <input type="text" id="edit-last-name" class="profile-form-input">
+            </div>
+            <div id="edit-profile-error" class="profile-error-message" style="display:none;"></div>
+            <div id="edit-profile-success" class="profile-success-message" style="display:none;"></div>
+        </div>
+        <div class="profile-modal-footer">
+            <button id="save-profile-btn" class="profile-btn profile-btn-primary" disabled>Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div id="change-password-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h3>Изменить логин/пароль</h3>
+            <button class="profile-modal-close" data-modal="change-password-modal">&times;</button>
+        </div>
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label class="profile-form-label">Текущий логин</label>
+                <input type="text" id="current-username-display" class="profile-form-input" disabled>
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label">Новый логин (необязательно)</label>
+                <input type="text" id="new-username" class="profile-form-input">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label">Текущий пароль</label>
+                <input type="password" id="current-password" class="profile-form-input">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label">Новый пароль</label>
+                <input type="password" id="new-password" class="profile-form-input">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label">Подтвердите новый пароль</label>
+                <input type="password" id="confirm-new-password" class="profile-form-input">
+                <p id="password-match-status" style="display:none;"></p>
+            </div>
+            <div id="change-password-error" class="profile-error-message" style="display:none;"></div>
+            <div id="change-password-success" class="profile-success-message" style="display:none;"></div>
+        </div>
+        <div class="profile-modal-footer">
+            <button id="save-password-btn" class="profile-btn profile-btn-primary" disabled>Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div id="change-photo-modal" class="profile-modal">
+    <div class="profile-modal-content">
+        <div class="profile-modal-header">
+            <h3>Изменить фото профиля</h3>
+            <button class="profile-modal-close" data-modal="change-photo-modal">&times;</button>
+        </div>
+        <div class="profile-modal-body">
+            <div class="text-center mb-4">
+                <img id="current-photo-preview" src="/static/images/default-avatar.svg" class="w-32 h-32 rounded-full mx-auto object-cover">
+            </div>
+            <div id="photo-upload-area" class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-indigo-500">
+                Перетащите фото или нажмите
+                <input type="file" id="photo-file-input" accept="image/jpeg,image/png" class="hidden">
+            </div>
+            <div id="new-photo-preview-container" style="display:none;" class="mt-4 text-center">
+                <img id="new-photo-preview" class="w-24 h-24 rounded-full mx-auto object-cover">
+            </div>
+            <div id="change-photo-error" class="profile-error-message" style="display:none;"></div>
+            <div id="change-photo-success" class="profile-success-message" style="display:none;"></div>
+        </div>
+        <div class="profile-modal-footer">
+            <button id="delete-photo-btn" class="profile-btn profile-btn-danger" style="display:none;">Удалить</button>
+            <button id="save-photo-btn" class="profile-btn profile-btn-primary" style="display:none;">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sidebar toggle (общий для всех страниц)
+    const menuToggle = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("menu-overlay");
+    const mainContent = document.getElementById("main-content");
+    let menuOpen = false;
+    function openMenu() {
+        sidebar.classList.remove("-translate-x-full");
+        sidebar.classList.add("translate-x-0");
+        overlay.classList.remove("hidden");
+        if (mainContent) { mainContent.classList.remove("ml-16"); mainContent.classList.add("ml-80"); }
+        menuOpen = true;
+    }
+    function closeMenu() {
+        sidebar.classList.add("-translate-x-full");
+        sidebar.classList.remove("translate-x-0");
+        overlay.classList.add("hidden");
+        if (mainContent) { mainContent.classList.remove("ml-80"); mainContent.classList.add("ml-16"); }
+        menuOpen = false;
+    }
+    if (menuToggle) menuToggle.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); menuOpen ? closeMenu() : openMenu(); });
+    if (overlay) overlay.addEventListener("click", closeMenu);
+
+    document.querySelectorAll(".profile-modal-close").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.modal;
+            const m = document.getElementById(id);
+            if (m) m.classList.remove("show");
+        });
+    });
+</script>
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/profile-menu.js"></script>
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

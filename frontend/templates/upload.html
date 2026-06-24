@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Загрузка на сервер</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/static/css/profile-menu.css">
+<style>
+  .upload-card {
+    transition: all 0.3s ease;
+  }
+  .upload-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+  .progress-bar {
+    transition: width 0.3s ease;
+  }
+  .spinner {
+    border: 4px solid #f3f4f6;
+    border-top: 4px solid #6366f1;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* ✅ ДОБАВЛЕНО: Стили для полноэкранной анимации загрузки */
+  #fullscreen-upload-loader {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Анимация появления */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #fullscreen-upload-loader {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  #fullscreen-upload-loader > div {
+    animation: slideUp 0.4s ease-out;
+  }
+</style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+
+<!-- ✅ ПРОВЕРКА АВТОРИЗАЦИИ -->
+<script>
+    const currentUser = localStorage.getItem("currentUser");
+    if (!currentUser || currentUser === "null" || currentUser === "") {
+        console.log("❌ Не авторизован - редирект на /");
+        window.location.href = "/";
+    }
+</script>
+
+<!-- Overlay для закрытия меню -->
+<div id="menu-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+
+<!-- Левая панель -->
+<div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 shadow-2xl z-40 transform -translate-x-full transition-transform duration-300">
+  <button id="menu-toggle" class="absolute -right-12 top-4 bg-indigo-600 text-white p-3 rounded-r-lg shadow-lg hover:bg-indigo-700 transition-all">
+    <svg id="menu-icon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+
+  <div class="p-6">
+    <h2 class="text-2xl font-bold text-white mb-8 mt-16">Меню</h2>
+    <ul class="space-y-2">
+      <li>
+        <a href="/dashboard" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+          📸 Сопоставление сотрудников
+        </a>
+      </li>
+      <li>
+        <a href="/history" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+          📁 Мои сопоставления
+        </a>
+      </li>
+      <li id="nav-admin-item" class="hidden pt-4 border-t border-white border-opacity-20 mt-4">
+        <a href="/admin" class="block w-full text-left px-4 py-3 text-white bg-white bg-opacity-0 hover:bg-opacity-10 rounded-lg transition-all text-base font-medium">
+          👥 Управление пользователями
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- Основной контент -->
+<div id="main-content" class="transition-all duration-300 p-8 ml-16">
+
+  <!-- HEADER -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center">
+      <div>
+        <button onclick="history.back()" class="mb-4 bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-all inline-flex items-center">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Назад
+        </button>
+        <h1 class="text-3xl font-bold text-gray-800">Загрузка на сервер</h1>
+        <p class="text-gray-600 mt-1">
+          Сессия: <span id="session-id" class="font-semibold text-indigo-600">-</span>
+        </p>
+      </div>
+
+      <!-- ✅ ПРОФИЛЬНОЕ МЕНЮ -->
+      <div style="position: relative;">
+        <div class="profile-container">
+          <div id="profile-trigger" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 12px; border-radius: 12px; transition: all 0.2s; border: 2px solid transparent;">
+            <img id="user-avatar" src="/static/images/default-avatar.svg" alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #e5e7eb; object-fit: cover; transition: all 0.2s ease;">
+            <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                <span id="profile-display-name" style="font-weight: 600; color: #1f2937; font-size: 14px;">Загрузка...</span>
+                <span id="profile-display-username" style="font-size: 12px; color: #6b7280;">@username</span>
+            </div>
+            <svg id="profile-chevron" style="width: 16px; height: 16px; color: #6b7280; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+
+          <div id="profile-dropdown" class="profile-dropdown">
+            <div class="profile-dropdown-header">
+                <h3 id="profile-user-name">Загрузка...</h3>
+                <p id="profile-username">@username</p>
+            </div>
+            <ul class="profile-dropdown-menu">
+                <li id="menu-edit-profile" class="profile-dropdown-item"><span>👤</span><span>Изменить профиль</span></li>
+                <li id="menu-change-password" class="profile-dropdown-item"><span>🔑</span><span>Изменить логин/пароль</span></li>
+                <li id="menu-change-photo" class="profile-dropdown-item"><span>📷</span><span>Изменить фото</span></li>
+                <li id="menu-logout" class="profile-dropdown-item danger"><span>🚪</span><span>Выйти</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИНФОРМАЦИЯ О СЕССИИ -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Информация о сопоставлении</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div>
+        <div class="text-sm text-gray-600">Компания</div>
+        <div id="session-company" class="text-lg font-semibold text-gray-800">-</div>
+      </div>
+      <div>
+        <div class="text-sm text-gray-600">Метод</div>
+        <div id="session-method" class="text-lg font-semibold text-gray-800">-</div>
+      </div>
+      <div>
+        <div class="text-sm text-gray-600">Сопоставлено</div>
+        <div id="session-matched" class="text-lg font-semibold text-green-600">-</div>
+      </div>
+      <div>
+        <div class="text-sm text-gray-600">Статус загрузки</div>
+        <div id="upload-status-badge" class="text-lg font-semibold">
+          <span class="px-3 py-1 rounded-full text-xs bg-gray-100 text-gray-800">Не загружено</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФОРМА НАСТРОЕК API -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Настройки API сервера</h2>
+
+    <form id="api-settings-form" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Host / URL сервера</label>
+          <input type="text" id="input-host" placeholder="https://app.verifix.com" value="https://app.verifix.com" autocomplete="off" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">По умолчанию: https://app.verifix.com</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Project Code</label>
+          <input type="text" id="input-project-code" placeholder="vhr" value="vhr" autocomplete="off" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">По умолчанию: vhr</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Username (от сервера app.verifix) *</label>
+          <input type="text" id="input-username" placeholder="Введите логин от сервера" required autocomplete="off" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">⚠️ Логин от внешнего сервера, не от этого сайта</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Password (от сервера app.verifix) *</label>
+          <div class="relative">
+            <input type="password" id="input-password" placeholder="Введите пароль от сервера" required autocomplete="new-password" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 pr-12 focus:border-indigo-500 focus:outline-none">
+            <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none">
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">⚠️ Пароль от внешнего сервера, не от этого сайта</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Branch ID (Филиал) *</label>
+          <input type="text" id="input-filial-id" placeholder="branch_001" required autocomplete="off" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">ID филиала в системе</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Upload Route (опционально)</label>
+          <input type="text" id="input-upload-route" placeholder="/b/vhr/api/v1/core/employee$set_photo" autocomplete="off" class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:border-indigo-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">Оставьте пустым для дефолтного маршрута</p>
+        </div>
+      </div>
+
+      <div class="flex space-x-3 mt-6">
+        <button type="submit" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl inline-flex items-center space-x-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+          </svg>
+          <span>Сохранить настройки</span>
+        </button>
+      </div>
+    </form>
+
+    <div id="save-message" class="mt-4 hidden"></div>
+  </div>
+
+  <!-- ПРОГРЕСС ЗАГРУЗКИ -->
+  <div id="upload-progress-section" class="bg-white rounded-xl shadow-md p-6 mb-6 hidden">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Прогресс загрузки</h2>
+    <div class="space-y-4">
+      <div>
+        <div class="flex justify-between text-sm text-gray-600 mb-2">
+          <span>Загружено: <span id="progress-current">0</span> / <span id="progress-total">0</span></span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3">
+          <div id="progress-bar" class="progress-bar bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="upload-details" class="text-sm space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТЫ ЗАГРУЗКИ -->
+  <div id="upload-results-section" class="bg-white rounded-xl shadow-md p-6 mb-6 hidden">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Результаты загрузки</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <div class="text-sm text-blue-600 mb-1">Всего</div>
+        <div id="result-total" class="text-3xl font-bold text-blue-700">0</div>
+      </div>
+      <div class="bg-green-50 p-4 rounded-lg">
+        <div class="text-sm text-green-600 mb-1">Загружено</div>
+        <div id="result-uploaded" class="text-3xl font-bold text-green-700">0</div>
+      </div>
+      <div class="bg-yellow-50 p-4 rounded-lg">
+        <div class="text-sm text-yellow-600 mb-1">Пропущено</div>
+        <div id="result-skipped" class="text-3xl font-bold text-yellow-700">0</div>
+      </div>
+      <div class="bg-red-50 p-4 rounded-lg">
+        <div class="text-sm text-red-600 mb-1">Ошибки</div>
+        <div id="result-errors" class="text-3xl font-bold text-red-700">0</div>
+      </div>
+    </div>
+    <div id="error-details" class="hidden">
+      <h3 class="font-semibold text-gray-800 mb-2">Детали ошибок:</h3>
+      <div id="error-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ✅ НОВОЕ: ТАБЛИЦА ДЕТАЛЬНЫХ РЕЗУЛЬТАТОВ -->
+  <div id="upload-details-table-section" class="bg-white rounded-xl shadow-md p-6 mb-6 hidden">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800">Детальные результаты загрузки</h2>
+      <button id="btn-download-excel" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl inline-flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Скачать Excel</span>
+      </button>
+    </div>
+
+    <!-- Фильтрация и пагинация -->
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex items-center space-x-4">
+        <div>
+          <label class="text-sm text-gray-600 mr-2">Показать:</label>
+          <select id="table-page-size" class="border-2 border-gray-200 rounded-lg px-3 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="10">10</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
+          </select>
+          <span class="text-sm text-gray-600 ml-2">записей</span>
+        </div>
+
+        <div>
+          <label class="text-sm text-gray-600 mr-2">Фильтр:</label>
+          <select id="table-filter-status" class="border-2 border-gray-200 rounded-lg px-3 py-2 focus:border-indigo-500 focus:outline-none">
+            <option value="all">Все</option>
+            <option value="uploaded">Загружено</option>
+            <option value="error">Ошибки</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <input type="text" id="table-search" placeholder="Поиск по ФИО или ID..." class="border-2 border-gray-200 rounded-lg px-4 py-2 w-full sm:w-64 focus:border-indigo-500 focus:outline-none">
+      </div>
+    </div>
+
+    <!-- Таблица -->
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">№</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">ФИО</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Employee ID</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">PIN</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Статус</th>
+          </tr>
+        </thead>
+        <tbody id="upload-details-tbody" class="divide-y divide-gray-200">
+          <!-- Заполняется динамически -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Пагинация -->
+    <div class="flex justify-between items-center mt-4">
+      <div class="text-sm text-gray-600">
+        Показано <span id="table-showing-start">0</span>-<span id="table-showing-end">0</span> из <span id="table-total">0</span>
+      </div>
+      <div class="flex space-x-2" id="pagination-controls">
+        <!-- Заполняется динамически -->
+      </div>
+    </div>
+  </div>
+
+  <!-- КНОПКА ЗАГРУЗКИ -->
+  <div class="flex space-x-3">
+    <button id="btn-upload-to-server" disabled class="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl inline-flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+      </svg>
+      <span>Загрузить на сервер</span>
+    </button>
+  </div>
+
+</div>
+
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/profile-menu.js"></script>
+<script src="/static/js/upload.js"></script>
+
+</body>
+</html>
